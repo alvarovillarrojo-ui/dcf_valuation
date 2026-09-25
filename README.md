@@ -1,6 +1,6 @@
-# Adobe DCF Valuation Tool
+# Ticker-Based DCF Valuation Tool
 
-A small Python project that values Adobe Inc. (`ADBE`) with a five-year discounted cash flow (DCF) model. It uses SEC EDGAR for company accounts, Yahoo Finance for market data, and clearly labeled assumptions for the forecast. It is a finance learning exercise, not a stock-price prediction model.
+A small Python project that asks for a US stock ticker and runs a five-year discounted cash flow (DCF) model. It uses SEC EDGAR for company accounts, Yahoo Finance for market data, and clearly labeled assumptions for the forecast. The repository also keeps the original, dated Adobe example so it runs offline. This is a finance learning exercise, not a stock-price prediction model.
 
 Adobe is a useful first case because it has five years of accessible SEC filings, positive operating income, and a business that can be discussed in a corporate finance interview.
 
@@ -78,18 +78,39 @@ Use Python 3.12 or a compatible recent Python version:
 
 ```bash
 python -m pip install -r requirements.txt
+python src/run_valuation.py
+```
+
+Type a ticker when asked, such as `ADBE` or `MSFT`. To skip the prompt:
+
+```bash
+python src/run_valuation.py --ticker MSFT
+```
+
+The command resolves the ticker using the SEC's official list, downloads its latest five annual 10-K periods and most recent 10-K or 10-Q balance sheet, gets a Yahoo market quote and a US Treasury 10-year rate, estimates forecast ratios from that company's last three years, and writes the DCF and charts to `runs/MSFT/output/` (or the corresponding ticker folder). Each run keeps its source data and assumptions under `runs/TICKER/data/`; `runs/` is ignored by Git. A new run of the same ticker replaces its saved files. A run needs an internet connection.
+
+For the SEC, identify yourself with a real contact address. In PowerShell:
+
+```powershell
+$env:SEC_USER_AGENT = "Your Name your-email@example.com"
+python src/run_valuation.py --ticker ADBE
+```
+
+Or, in bash:
+
+```bash
+export SEC_USER_AGENT="Your Name your-email@example.com"
+python src/run_valuation.py --ticker ADBE
+```
+
+The bundled Adobe snapshot still runs without the internet:
+
+```bash
 python src/dcf.py
 python -m unittest discover -s tests
 ```
 
-The repository already includes the dated SEC and Yahoo snapshots, so `src/dcf.py` works without a network connection. To refresh the data, replace `contact@example.com` in `src/data_loader.py` with your own contact email, then run:
-
-```bash
-python src/data_loader.py
-python src/dcf.py
-```
-
-The SEC asks automated requests to identify the requester. The loader selects the latest five annual filings in the SEC response, but the risk-free rate and forecast assumptions in `data/assumptions/base_case.json` will not update themselves. Review them after refreshing data. The two notebooks are guided walkthroughs of the saved data and calculations.
+The Adobe table above is the original, hand-reviewed snapshot. A fresh ticker run may produce a different Adobe value because the assumptions are recomputed. The two notebooks remain guided walkthroughs of the saved Adobe example.
 
 ## Project Files
 
@@ -99,15 +120,20 @@ data/processed/                   Annual SEC tables and latest 10-Q inputs
 data/assumptions/                 Editable base case and its rationale
 src/data_loader.py                 Download and organize reported data
 src/dcf.py                         Calculate historical ratios and DCF
+src/run_valuation.py               Prompt for a ticker and run all steps
+runs/TICKER/                       Fresh data, assumptions, and results (not committed)
 notebooks/01_data_collection.ipynb Inspect one SEC figure and saved data
 notebooks/02_dcf_valuation.ipynb   Check FCFF, WACC, and equity bridge
 output/                            Forecast, sensitivity, summary, charts
 tests/test_dcf.py                  Core formula checks
+tests/test_ticker_workflow.py      Ticker and SEC-selection checks
 docs/sec_edgar_intro.md            SEC terminology explained
 ```
 
 ## Limitations
 
 This is an illustrative valuation built with AI assistance. The author should run the notebooks and be able to explain each source and formula before presenting it as personal work. The model starts from fiscal 2025 annual revenue even though a fiscal Q3 2026 report is available; it does not build a quarterly run rate or forecast only the remaining FY2026 months. The latest diluted share count is a quarterly weighted average, not an exact spot share count. The debt cost is an accounting proxy, not a current bond yield. NWC is a broad balance-sheet proxy. Acquisitions, share repurchases, debt changes, and stock compensation are not forecast separately. Valuation assumptions are uncertain and the model is not investment advice.
+
+The ticker workflow supports US companies whose SEC XBRL filings include all the required accounting figures. It rejects unsupported/missing figures rather than replacing them with invented zeros; Adobe FY2021 current debt is the one documented zero based on its 10-K. Some issuers use other SEC tags and will need a reviewed mapping. Microsoft reports depreciation and intangible amortization separately, so this workflow adds those two facts as a D&A approximation. It excludes the Financial Services sector, non-USD quotes, and companies without five supported annual filings. The ticker forecast uses recent median ratios, caps initial growth at -5% to 25%, then reduces growth by one percentage point a year. The 5% equity risk premium and 2.5% terminal growth are illustrative judgments, not company data. This remains a simple model, not an investment recommendation.
 
 Possible extensions include a trailing-twelve-month baseline, scenario cases for growth and margin, a debt maturity schedule, and a fuller working-capital build. Comparable-company valuation and machine learning are outside this version's scope.
