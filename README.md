@@ -55,6 +55,8 @@ adobe-dcf-valuation/
 ├── src/
 │   ├── data_loader.py
 │   └── dcf.py
+├── docs/
+│   └── sec_edgar_intro.md
 ├── output/
 ├── README.md
 ├── requirements.txt
@@ -86,6 +88,39 @@ Day 1 focuses on:
 - a simple historical dataset.
 
 The DCF model will be added later.
+
+## Day 1 Results
+
+Adobe's SEC CIK is:
+
+```text
+0000796343
+```
+
+The first SEC value checked was Adobe revenue:
+
+```text
+Fiscal year 2021 revenue: 15,785,000,000 USD
+SEC tag: Revenues
+Form: 10-K
+Filed: 2022-01-21
+Period end: 2021-12-03
+Accession number: 0000796343-22-000032
+```
+
+The processed historical dataset currently covers fiscal years 2021 through 2025 and includes:
+
+- revenue;
+- operating income;
+- income tax expense;
+- depreciation and amortization;
+- capital expenditure;
+- cash and cash equivalents;
+- current assets;
+- current liabilities;
+- total debt.
+
+The Yahoo Finance snapshot currently includes recent price, previous close, market capitalization, beta, shares outstanding, and currency.
 
 ## Limitations
 

@@ -1,0 +1,10 @@
+{
+  "ticker": "ADBE",
+  "current_price": 238.93,
+  "previous_close": 240.69,
+  "market_cap": 94974672896,
+  "beta": 1.417,
+  "shares_outstanding": 397500000,
+  "currency": "USD",
+  "source": "Yahoo Finance via yfinance"
+}

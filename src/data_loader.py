@@ -82,21 +82,49 @@ def annual_facts(company_facts: dict[str, Any], tag: str) -> pd.DataFrame:
     return frame.sort_values("fiscal_year")
 
 
+def annual_facts_with_fallbacks(
+    company_facts: dict[str, Any], candidate_tags: list[str]
+) -> pd.DataFrame:
+    """Return annual facts, filling missing years from fallback SEC tags."""
+    tables = []
+    for priority, tag in enumerate(candidate_tags):
+        table = annual_facts(company_facts, tag)
+        if table.empty:
+            continue
+        table["tag_priority"] = priority
+        tables.append(table)
+
+    if not tables:
+        return pd.DataFrame()
+
+    combined = pd.concat(tables, ignore_index=True)
+    combined = combined.sort_values(["fiscal_year", "tag_priority", "filed"])
+    combined = combined.drop_duplicates(subset=["fiscal_year"], keep="first")
+    return combined.drop(columns=["tag_priority"]).sort_values("fiscal_year")
+
+
 def build_historical_dataset(company_facts: dict[str, Any]) -> pd.DataFrame:
     """Create a simple annual dataset for the first historical DCF inputs."""
     tags = {
-        "Revenues": "revenue",
-        "OperatingIncomeLoss": "operating_income",
-        "IncomeTaxExpenseBenefit": "income_tax_expense",
-        "DepreciationDepletionAndAmortization": "depreciation_and_amortization",
-        "PaymentsToAcquirePropertyPlantAndEquipment": "capital_expenditure",
-        "CashAndCashEquivalentsAtCarryingValue": "cash_and_equivalents",
-        "LongTermDebtAndFinanceLeaseObligations": "long_term_debt",
+        "revenue": ["Revenues"],
+        "operating_income": ["OperatingIncomeLoss"],
+        "income_tax_expense": ["IncomeTaxExpenseBenefit"],
+        "depreciation_and_amortization": ["DepreciationDepletionAndAmortization"],
+        "capital_expenditure": ["PaymentsToAcquirePropertyPlantAndEquipment"],
+        "cash_and_equivalents": ["CashAndCashEquivalentsAtCarryingValue"],
+        "total_debt": [
+            "DebtAndCapitalLeaseObligations",
+            "DebtLongtermAndShorttermCombinedAmount",
+            "LongTermDebtAndCapitalLeaseObligations",
+            "LongTermDebt",
+        ],
+        "current_assets": ["AssetsCurrent"],
+        "current_liabilities": ["LiabilitiesCurrent"],
     }
 
     tables = []
-    for tag, label in tags.items():
-        table = annual_facts(company_facts, tag)
+    for label, candidate_tags in tags.items():
+        table = annual_facts_with_fallbacks(company_facts, candidate_tags)
         if table.empty:
             continue
         table["line_item"] = label
