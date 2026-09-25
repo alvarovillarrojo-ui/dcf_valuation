@@ -1,0 +1,12 @@
+{
+  "revenue_growth": [0.11, 0.10, 0.09, 0.08, 0.07],
+  "ebit_margin": 0.35,
+  "tax_rate": 0.21,
+  "depreciation_percent_revenue": 0.038,
+  "capex_percent_revenue": 0.012,
+  "nwc_percent_revenue": -0.27,
+  "risk_free_rate": 0.0518,
+  "risk_free_date": "2026-09-24",
+  "equity_risk_premium": 0.05,
+  "terminal_growth_rate": 0.025
+}
