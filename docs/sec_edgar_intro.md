@@ -68,7 +68,7 @@ An XBRL tag is the official label attached to a reported financial number. Examp
 
 Companies may report similar financial concepts using different tags because accounting presentations change, reporting standards evolve, and companies can choose tags that best match their statement wording.
 
-In Adobe's case, debt needed fallback tags. Older years used one debt-related tag, while later years used `LongTermDebt`. The script handles this by checking more than one possible tag.
+In Adobe's case, long-term debt needed a fallback tag. The script also adds any separately reported current debt to long-term debt to calculate total debt. That matters in FY2022 and FY2024, when the current portion was not zero.
 
 ## Why Fiscal Years Need Care
 
