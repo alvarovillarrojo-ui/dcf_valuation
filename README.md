@@ -76,6 +76,19 @@ pip install -r requirements.txt
 python src/data_loader.py
 ```
 
+Before running it against the SEC, replace `contact@example.com` in `src/data_loader.py` with your contact email. The SEC asks automated requests to identify who is making them.
+
+Then open `notebooks/01_data_collection.ipynb` to inspect one SEC revenue fact, the five-year table, and the saved Yahoo Finance snapshot.
+
+The script follows these steps:
+
+1. Download Adobe's SEC Company Facts JSON using its CIK.
+2. For each year and accounting tag, select an annual 10-K value whose period ends in that year.
+3. Save both a source-by-source CSV and a simple five-year CSV.
+4. Save a separate Yahoo Finance market snapshot.
+
+This is a learning project created with AI assistance. Before presenting it, run the notebook and make sure you can explain each step and each data source in your own words.
+
 ## Current Status
 
 Day 1 focuses on:
